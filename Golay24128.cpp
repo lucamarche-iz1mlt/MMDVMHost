@@ -1097,7 +1097,12 @@ bool CGolay24128::decode24128(unsigned int in, unsigned int& out)
 
 	out = in ^ error_pattern;
 
-	bool valid = (CUtils::countBits(syndrome) < 3U) || !(CUtils::countBits(out) & 1);
+	// The 23,12 decoder corrects up to 3 errors in the upper 23 bits. The overall
+	// parity bit (the LSB) is checked separately: if it is inconsistent with the
+	// corrected word it counts as one extra error, so the word is only correctable
+	// if no more than 2 errors were found in the 23 bits.
+	unsigned int w = CUtils::countBits(DECODING_TABLE_23127[syndrome]);
+	bool valid = !(CUtils::countBits(out) & 1) || (w <= 2U);
 
 	out >>= 12;
 
