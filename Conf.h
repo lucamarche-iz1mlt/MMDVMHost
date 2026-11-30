@@ -24,6 +24,10 @@
 
 #include <cstdint>
 
+#include "Defines.h"
+
+#include "Lights.h"
+
 class CConf
 {
 public:
@@ -205,6 +209,16 @@ public:
 	unsigned int getNXDNTXHang() const;
 	unsigned int getNXDNModeHang() const;
 #endif
+
+	// WPSD: per-mode offsets, by MODE_OFFSETS index (D-Star, DMR, System
+	// Fusion, P25, NXDN).
+	int          getModeRXOffset(unsigned int mode) const;
+	int          getModeTXOffset(unsigned int mode) const;
+
+	// WPSD: how the modem's lights work ([Modem], see Lights.h), and the
+	// file, read again for them by the "lights" remote command.
+	const CLights& getLights() const;
+	std::string  getFile() const;
 
 #if defined(USE_POCSAG)
 	// The POCSAG section
@@ -499,6 +513,11 @@ private:
 	unsigned int m_nxdnTXHang;
 #endif
 	unsigned int m_nxdnModeHang;
+
+	int          m_modeRXOffset[MODE_OFFSETS];
+	int          m_modeTXOffset[MODE_OFFSETS];
+
+	CLights      m_lights;
 
 #if defined(USE_POCSAG)
 	bool         m_pocsagEnabled;
